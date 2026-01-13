@@ -1,0 +1,27 @@
+
+.env
+.env.local
+.env.*
+
+.venv/
+venv/
+env/
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+.vscode/
+
+.ipynb_checkpoints
+*.csv
+*.xlsx
+
+.DS_Store
+Thumbs.db
+*.pyc
+
+# VS Code
+.vscode/
+
+nexus_retail.duckdb

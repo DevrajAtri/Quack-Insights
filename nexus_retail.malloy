@@ -1,0 +1,100 @@
+source: transactions is nexus_retail.table('FACT_TRANSACTIONS') extend {
+
+  join_one: customers is nexus_retail.table('DIM_CUSTOMER')
+    on customer_id = customers.customer_id
+
+  join_one: products is nexus_retail.table('DIM_PRODUCT')
+    on product_id = products.product_id
+
+  join_one: dates is nexus_retail.table('DIM_DATE')
+    on date_key = dates.date_key
+
+  join_one: channels is nexus_retail.table('DIM_CHANNEL')
+    on channel_id = channels.channel_id
+
+  join_one: promotions is nexus_retail.table('DIM_PROMOTION')
+    on promo_id = promotions.promo_id
+
+  primary_key: transaction_id
+
+  dimension: full_date is dates.full_date
+  dimension: `year` is dates.`year`
+  dimension: `quarter` is dates.`quarter`
+  dimension: month_name is dates.month_name
+  dimension: is_weekend is dates.is_weekend
+  dimension: is_holiday is dates.is_holiday
+
+  measure: total_sales is sum(sales_amount)
+  measure: total_quantity is sum(quantity)
+  measure: total_tax is sum(tax_amount)
+  measure: total_discount is sum(discount_amount)
+  measure: total_shipping_cost is sum(shipping_cost)
+
+  dimension: row_gross_revenue is
+    sales_amount - discount_amount
+
+  dimension: row_base_cost is
+    quantity * products.base_cost
+
+  dimension: row_profit is
+    sales_amount
+    - row_base_cost
+    - shipping_cost
+    - tax_amount
+    - discount_amount
+
+  measure: gross_revenue is row_gross_revenue.sum()
+  measure: total_base_cost is row_base_cost.sum()
+  measure: profit is row_profit.sum()
+
+  measure: total_orders is count()
+  measure: unique_customers is count(customer_id)
+
+  measure: average_order_value is
+    total_sales / nullif(total_orders, 0)
+
+  measure: items_per_order is
+    total_quantity / nullif(total_orders, 0)
+
+  measure: discount_rate is
+    total_discount / nullif(total_sales, 0)
+
+  measure: revenue_per_customer is
+    total_sales / nullif(unique_customers, 0)
+
+  measure: profit_margin is
+    profit / nullif(total_sales, 0)
+
+  dimension: country is customers.country
+  dimension: region is customers.region
+  dimension: membership_tier is customers.membership_tier
+  dimension: age_group is customers.age_group
+
+  dimension: category is products.category
+  dimension: sub_category is products.sub_category
+  dimension: brand is products.brand
+
+  dimension: channel_name is channels.channel_name
+
+  dimension: is_gold_customer is membership_tier = 'Gold'
+  dimension: is_silver_customer is membership_tier = 'Silver'
+  dimension: is_bronze_customer is membership_tier = 'Bronze'
+
+  dimension: is_electronics is category = 'Electronics'
+  dimension: is_clothing is category = 'Clothing'
+  dimension: is_home_decor is category = 'Home Decor'
+
+  dimension: is_digital_channel is
+    channel_name ? 'Mobile App' | 'Desktop Web'
+
+  dimension: is_affiliate_sale is
+    channel_name = 'Affiliate Link'
+
+  dimension: is_discounted_order is discount_amount > 0
+  dimension: is_no_promotion is promotions.promo_name = 'No Promotion'
+
+  dimension: is_profitable_order is row_profit > 0
+
+  dimension: is_weekend_order is dates.is_weekend
+  dimension: is_holiday_order is dates.is_holiday
+}
