@@ -28,7 +28,7 @@ Safety: Malloy understands the object model (joins and measures) beforehand, pre
 
 
 Validation: The agent validates the Malloy code before it ever attempts to compile it into SQL or run it against the database. 
-+1
+
 
 Consistency: Complex logic is defined once in the Malloy model, so the AI doesn't have to rewrite 20 lines of SQL every time it needs a basic metric.
 
@@ -37,19 +37,19 @@ To keep the system efficient while maintaining robustness, the MVP condenses the
 
 1. The Manager (Orchestrator)
 The "Boss." This agent acts as the process manager. It receives user input and creates a structured execution plan (a to-do list). It assigns tasks to the other agents and decides if the job is complete. It never generates queries or analyzes data itself. 
-+1
+
 
 2. The Analyst (Business Brain)
 The "Product Manager." This agent translates vague human questions into precise business requirements. It produces a structured intent file (e.g., defining "revenue" and specific time ranges) without worrying about how to query it. It is also responsible for reading the final data and summarizing it for the user. 
-+1
+
 
 3. The Engineer (The Builder)
 The "Developer." This agent is a Malloy expert. It takes the clean requirements from the Analyst and converts them into valid Malloy syntax. It handles the validation, compilation to SQL, and safe execution against the database. 
-+2
+
 
 How It Works
 The agents operate on a "Stateful File System" principle. They do not pass invisible context strings to each other. Instead, they read and write files to a shared directory. 
-+1
+
 
 Plan: The Manager creates a plan file listing the steps needed to solve the request.
 
